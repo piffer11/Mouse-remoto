@@ -22,7 +22,7 @@ Estados: **Pendente** · **Em desenvolvimento** · **Implementado** · **Em test
 | TLS 1.2/1.3, certificado ECDSA autoassinado persistente | 4.5, 15 | Implementado | Testes de integração com TLS real: passou (10/12) |
 | Pareamento por código (6 dígitos, 120 s, 5 tentativas, espera de 30 s, uso único) | P04, 4.2 | Implementado | `PairingManagerTests` + integração: passou (10/12) |
 | Código errado pode ser redigitado sem reconectar (conta como tentativa) | 4.2 | Implementado | Integração: passou (10/12) |
-| Vetores de teste das provas HMAC, iguais no C# e no Swift | 03-protocolo | Implementado | C#: passou (10/12). Swift: no CI |
+| Vetores de teste das provas HMAC, iguais no C# e no Swift | 03-protocolo | Implementado | C# e Swift (CI): passou (10/12) |
 | `pair.begin`: o PC abre a janela do código quando o celular pede | 4.2 passos 6–7 | Implementado | Integração: passou (10/12) |
 | Pareamento por QR (segredo + fingerprint fixado) | 4.2 | Implementado (servidor) | Integração: passou. Falta gerar o QR na janela e o leitor no iOS |
 | Aprovação do novo dispositivo no PC | 15 | Implementado | Integração (aprovar/recusar): passou. Janela WPF não testada |
@@ -60,3 +60,4 @@ Estados: **Pendente** · **Em desenvolvimento** · **Implementado** · **Em test
 | 10/12/2026 | Mesmo teste, com o Controle Inteligente desativado pelo usuário | `dotnet test` 36/36. Autoteste 13/14: cliques falharam porque a janela de teste usava coordenadas com escala de DPI. Corrigido (janela PerMonitorV2 + checagem do cursor), resultado 14/14 |
 | 10/12/2026 | App de bandeja `ComandoPC.exe` | Primeiro início falhou: "WindowStartupLocation" definido por estilo não é permitido no WPF. Corrigido. Assistente e janela de código conferidos em captura |
 | 10/12/2026 | `dotnet test` após redigitação de código e vetores cruzados | 38/38 |
+| 10/12/2026 | GitHub Actions: workflow **iOS** (macOS 15, XcodeGen, testes no simulador, build Release para iPhone sem assinatura) | Sucesso na primeira execução. Testes Swift passaram, incluindo os vetores HMAC iguais aos do PC. Artefato `ComandoPC-ipa` (~290 KB) gerado |
