@@ -37,8 +37,14 @@ jobs:
           print(next(d["udid"] for runtime, items in devices.items() if "iOS" in runtime for d in items if d["name"].startswith("iPhone")))
           ')
           echo "Simulador: $UDID"
+          set -o pipefail
           xcodebuild test -project ComandoPC.xcodeproj -scheme ComandoPC -destination "id=$UDID" \
-            CODE_SIGNING_ALLOWED=NO -quiet
+            CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee test.log || {
+            # Publica erros de compilação e falhas de teste como anotações (visíveis sem login).
+            grep -E "error:|failed \(|XCTAssert" test.log | sort -u | head -40 > problems.txt || true
+            while IFS= read -r line; do echo "::error::${line//$GITHUB_WORKSPACE\//}"; done < problems.txt
+            exit 1
+          }
 
       - name: Compilar para iPhone (sem assinatura)
         run: |

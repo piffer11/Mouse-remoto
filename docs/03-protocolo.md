@@ -24,7 +24,7 @@
 ## 4. Handshake
 1. O cliente conecta via TLS.
    - Se o PC já estiver pareado, o cliente **fixa** a impressão digital salva e recusa qualquer outra.
-2. Servidor → `hello { serverId, name, version, nonce }`.
+2. Servidor → `hello { serverId, name, version, nonce, appVersion?, os? }`. `appVersion` (versão do ComandoPC) e `os` (versão do Windows) existem a partir da 0.2 e servem só para o diagnóstico do iPhone.
 3. Cliente → uma das opções:
    - `auth { deviceId, mac }`;
    - `pair.begin` (opcional): o PC abre a janela com o código e responde `pair.ready { expiresInSeconds }`. Depois disso, o cliente tem até 120 s para enviar `pair.request` na mesma conexão;
@@ -57,28 +57,31 @@ Nenhum comando de controle é aceito antes de `auth.ok`.
 ## 6. Sessão, heartbeat e segurança das teclas
 - `ping`/`pong` a cada 2 s. Sem tráfego por 6 s = sessão encerrada.
 - O servidor registra **todas as teclas e botões pressionados** pela sessão. Quando a sessão termina (por qualquer motivo), ele **solta tudo** (`key.up`/`mouse.up`). Assim, um Ctrl ou um clique não fica preso após uma queda.
-- "Cão de guarda": uma modificadora segurada há mais de 30 s sem atividade é solta automaticamente.
+- "Cão de guarda": teclas e botões segurados são soltos após 30 s sem nenhum comando da sessão (pings não contam). O iPhone solta as próprias modificadoras travadas aos 27 s, para a tela não mostrar um estado que o PC já desfez.
 - Uma sessão ativa por dispositivo. Uma nova conexão do mesmo dispositivo substitui a anterior.
 - O cliente reconecta com recuo exponencial (0,5 s → 8 s) e mostra o estado na pílula.
 
 ## 7. Catálogo de comandos (cliente → servidor)
+Implementados (v0.2):
+
 | Tipo | Carga | Execução no Windows |
 |---|---|---|
 | `mouse.move` | `dx, dy` (float, limitado ±2000) | SendInput MOUSEEVENTF_MOVE (sensibilidade e aceleração calculadas no iPhone) |
 | `mouse.button` | `button: left/right/middle`, `action: click/down/up/double` | SendInput |
 | `mouse.scroll` | `dy`, `dx` (unidades de roda, fracionárias acumuladas) | MOUSEEVENTF_WHEEL / HWHEEL |
-| `key.text` | `text` (≤ 512 caracteres) | KEYEVENTF_UNICODE, caractere por caractere |
-| `key.press` | `key` (lista fechada), `mods[]` | Pressiona as modificadoras → tecla → solta na ordem inversa |
-| `key.down` / `key.up` | `key` | Para modificadoras presas (Shift/Ctrl/Alt/Win/AltGr) e arrastar |
-| `media` | `action: playPause/next/prev/stop/volUp/volDown/mute/seekFwd/seekBack/speedUp/speedDown/fullscreen` | Teclas multimídia / atalhos por perfil |
-| `volume.set` | `level 0–100` | Core Audio |
-| `browser` | `action: back/forward/refresh/stop/home/newTab/closeTab/nextTab/prevTab/newWindow/zoomIn/zoomOut/zoomReset/fullscreen/address` | Teclas VK_BROWSER_* ou atalhos padrão (documentado por ação) |
-| `browser.open` | `url` (somente http/https, ≤ 2048) | Navegador padrão (ShellExecute) |
-| `taskbar.list` | — | Responde `taskbar.items` (ícones PNG em base64) |
-| `taskbar.activate` | `itemId` | Ativa, restaura ou abre o app |
-| `system` | `action: start/showDesktop/taskView/switchApp/taskManager/explorer/toggleTaskbar/minimize` | Atalhos Win / APIs do shell |
-| `power` | `action: shutdown/restart/logoff/sleep/lock`, `confirm: true` | APIs de energia. O servidor exige `confirm: true` |
-| `clipboard.set` / `clipboard.get` | `text` | Área de transferência (D2, a confirmar) |
+| `key.text` | `text` (≤ 512 caracteres) | KEYEVENTF_UNICODE, caractere por caractere (independe do layout) |
+| `key.press` | `key` (lista fechada), `mods[]` | Pressiona as modificadoras → tecla → solta na ordem inversa. Modificadoras já seguradas pela sessão não são repetidas |
+| `key.down` / `key.up` | `key` | Modificadoras travadas pelo app (Shift/Ctrl/Alt/Win/AltGr) e o alternador Alt+Tab |
+| `key.char` (0.2) | `text` (1 caractere UTF-16), `mods[]` | Tecla **física** que produz o caractere no layout da janela em primeiro plano (VkKeyScanEx), com Shift/Ctrl/Alt quando o layout exige. Usado para atalhos de players (`>` `<` `[` `]` `=`) e para letras com Ctrl/Alt/Win travados. Sem tecla no layout → `error unmapped_char` |
+| `system.power` (0.2) | `action: lock/sleep/logoff/restart/shutdown` | `LockWorkStation`, `SetSuspendState`, `ExitWindowsEx(EWX_LOGOFF)`, `shutdown.exe /r` e `/s`. Executado 0,4 s depois de aceito (para a resposta sair antes). Recusado com `error power_disabled` se a opção estiver desligada no PC |
+
+Nomes de tecla aceitos por `key.press`: letras, dígitos, `f1`–`f24`, `enter backspace delete tab escape space capslock insert home end pageup pagedown up down left right printscreen pause numlock scrolllock contextmenu`, teclado numérico (`num0`–`num9 numadd numsubtract nummultiply numdivide numdecimal numenter`), `plus minus comma period`, modificadoras e, desde a 0.2, as teclas globais `mediaplaypause medianext mediaprevious mediastop volumeup volumedown volumemute browserback browserforward browserrefresh browserstop browserhome browsersearch`.
+
+**Decisão da 0.2:** os comandos agregados planejados (`media`, `browser`, `system`) não foram criados. Cada botão do iPhone envia a tecla ou o atalho real do Windows com `key.press`/`key.char`. Assim o PC continua com uma lista fechada e pequena de ações, e o mapeamento de cada botão fica visível e testável. O preço é que os atalhos dependentes de player ficam no iPhone, organizados por perfil (ver 04-limitacoes.md).
+
+Planejados (ainda não implementados): `volume.set` (Core Audio), `browser.open`, `taskbar.list`/`taskbar.activate` (ícones dos apps abertos), `clipboard.set`/`clipboard.get`.
+
+Erros de comando (`error {code, refId}`) não encerram a sessão: `unknown_type` (PC de versão anterior), `invalid_payload`, `unmapped_char`, `power_disabled`, `execution_failed`. O iPhone mostra um aviso para cada um.
 
 ## 8. Eventos (servidor → cliente)
 | Tipo | Carga |

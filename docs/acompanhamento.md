@@ -8,11 +8,11 @@ Estados: **Pendente** · **Em desenvolvimento** · **Implementado** · **Em test
 | Etapa | Estado | Observação |
 |---|---|---|
 | 1 — Análise e planejamento | Implementado | Análise dos 17 prints, arquitetura e protocolo. Ainda aguarda respostas às dúvidas D1–D13 |
-| 2 — Comunicação (lado PC) | Em testes | 38 testes automatizados e autoteste ponta a ponta (14/14) passaram em 10/12/2026. O bloqueio L10 foi resolvido pelo usuário. Falta o teste com o iPhone real |
-| 2 — Comunicação (lado iPhone) | Implementado | App escrito (descoberta, pareamento, Keychain, reconexão, trackpad, teclado). Compilação e testes rodam no GitHub Actions (L1). Falta instalar no iPhone e testar com o PC |
-| 3 — Interface principal | Pendente | |
-| 4 — Controles | Pendente | Mouse e teclado básicos já existem no PC (para validar a Etapa 2) |
-| 5 — Integração e testes | Pendente | |
+| 2 — Comunicação (lado PC) | Validado | Pareamento, conexão e comandos básicos confirmados pelo usuário com o iPhone 11 real. 63 testes automatizados e autoteste 17/17 |
+| 2 — Comunicação (lado iPhone) | Validado | Instalado com Sideloadly. Usuário confirmou pareamento, trackpad, rolagem, 3 botões e teclado funcionando |
+| 3 — Interface principal | Implementado (0.2) | Barra de painéis, barra de digitação, avisos, ajustes. Aguarda teste no iPhone |
+| 4 — Controles | Implementado (0.2) | Navegador, mídia, janelas, teclas auxiliares, modificadoras, energia. Lado PC testado no autoteste; aguarda teste no iPhone |
+| 5 — Integração e testes | Em andamento | Testes automatizados no PC e no CI; roteiro de teste no iPhone na seção abaixo |
 | 6 — Finalização | Pendente | Instalador, regra de firewall (rede privada), assinatura de código |
 
 ## Funcionalidades — software desktop
@@ -42,15 +42,28 @@ Estados: **Pendente** · **Em desenvolvimento** · **Implementado** · **Em test
 | Dispositivos autorizados (lista, conectado, revogar) | 14, 15 | Implementado | Não testado visualmente |
 | Configurações e diagnóstico (nome, porta, IPs, mDNS, teste de descoberta, logs) | 14 | Implementado | Não testado visualmente |
 | Logs estruturados JSON com rotação de 7 dias | 17 | Implementado | — |
+| `key.char`: caractere pela tecla física do layout ativo (Shift/AltGr automáticos) | 0.2 | Implementado | Unitários + autoteste: `><?@][=/` no layout do PC: passou (10/12) |
+| Teclado numérico, operadores, F1–F24, Ins/Del/Home/End/PgUp/PgDn, PrtSc, Pause, NumLock | 0.2 | Implementado | Autoteste: `12+3*,-/0` pelo teclado numérico: passou (10/12) |
+| Modificadora travada pelo app (key.down/up) sem repetição em key.press | 0.2 | Implementado | Autoteste: Ctrl travado + A, Ctrl solto: passou (10/12) |
+| Teclas globais de mídia, volume e navegador (VK_MEDIA_*, VK_VOLUME_*, VK_BROWSER_*) | 0.2 | Implementado | Unitários (mapeamento). Não testado com player real: o teste automático tocaria/alteraria o volume do usuário |
+| Comandos de energia (`system.power`) com opção para desativar no PC | 0.2 | Implementado | Unitários com controlador falso (permitido, desativado, ação inválida). **Não executado de verdade** de propósito: desligaria o PC de teste |
+| `hello` com versão do ComandoPC e do Windows | 0.2 | Implementado | Unitários (compatível com clientes antigos) |
 
 ## Funcionalidades — iPhone
 | Módulo | Funcionalidade | Ref. | Estado |
 |---|---|---|---|
-| Conexão | Lista, descoberta Bonjour, adição manual pelo IP, pareamento por código, Keychain, fixação do certificado, reconexão automática, heartbeat | C04, C05, 4 | Implementado (sem teste no aparelho) |
-| Controle | Pílula de status com latência, trackpad (1 dedo move/clica, 2 dedos rolam/botão direito), barra de rolagem, 3 botões com segurar, teclado do iOS | C01 | Implementado (sem teste no aparelho). Barra de painéis: Etapa 3 |
+| Conexão | Lista, descoberta Bonjour, adição manual pelo IP, pareamento por código, Keychain, fixação do certificado, reconexão automática, heartbeat | C04, C05, 4 | Validado pelo usuário no iPhone 11 (0.1) |
+| Controle | Trackpad, barra de rolagem, 3 botões com segurar | C01 | Validado pelo usuário no iPhone 11 (0.1). Na 0.2 passam a usar os ajustes de sensibilidade/rolagem |
+| Barra de digitação | Campo "Digite aqui…", teclado só abre ao tocar, envio incremental (só a diferença), acentos, Backspace, Enter, ocultar teclado, indicador de envio | 0.2 | Implementado. `TypingDiffTests` (CI). Falta teste no iPhone |
+| Painel Navegador | Voltar, avançar, atualizar, parar, abas (nova, fechar, anterior, próxima, reabrir), endereço, nova janela, tela cheia, zoom, buscar | 0.2 | Implementado. Falta teste no iPhone |
+| Painel Mídia | Teclas globais (play/pausa, faixas, parar, volume, mudo) + perfis YouTube/VLC/outro para avançar, velocidade, tela cheia e fechar | 0.2 | Implementado. Falta teste no iPhone. Limites em 04-limitacoes.md |
+| Painel Janelas | Iniciar, área de trabalho, Alt+Tab com escolha, Win+Tab, minimizar/maximizar, Gerenciador de Tarefas, Explorador, Configurações, Pesquisa, Executar, notificações, captura, área de transferência | 0.2 | Implementado. Falta teste no iPhone |
+| Painel Teclas | Esc, PrtSc, ScrLk, Pause, bloco de edição, setas, teclado numérico físico, F1–F12, Caps Lock, menu de contexto | 0.2 | Implementado. Falta teste no iPhone |
+| Painel Atalhos | Ctrl, Shift, Alt, Win, AltGr travados com estado visível; atalhos prontos configuráveis; soltos ao desconectar/sair do app | 0.2 | Implementado. Falta teste no iPhone |
+| Painel Energia | Bloquear, suspender, sair, reiniciar, desligar, cada um com confirmação | 0.2 | Implementado. Falta teste no iPhone |
+| Ajustes | Conexão (auto conectar/reconectar, computadores pareados), Trackpad, Teclado e atalhos, Interface (tema, vibração, dicas, ordem dos painéis), Sistema e diagnóstico | 14, 0.2 | Implementado. `AppSettingsTests` (CI). Falta teste no iPhone |
 | Pareamento por QR | Leitor de QR no iPhone + QR na janela do PC | 4.2 | Pendente |
-| Painéis | Multimídia, barra de tarefas, web, teclado, Fn, modificadoras, energia, área de transferência | C02–C10 | Pendente |
-| Configurações | Categorias da seção 14 + opções C11–C13 | 14 | Pendente |
+| Lista de apps abertos com ícones, volume exato, área de transferência | C03, C07 | Pendente (exigem eventos do PC) |
 
 ## Testes executados
 | Data | Teste | Resultado |
@@ -61,3 +74,17 @@ Estados: **Pendente** · **Em desenvolvimento** · **Implementado** · **Em test
 | 10/12/2026 | App de bandeja `ComandoPC.exe` | Primeiro início falhou: "WindowStartupLocation" definido por estilo não é permitido no WPF. Corrigido. Assistente e janela de código conferidos em captura |
 | 10/12/2026 | `dotnet test` após redigitação de código e vetores cruzados | 38/38 |
 | 10/12/2026 | GitHub Actions: workflow **iOS** (macOS 15, XcodeGen, testes no simulador, build Release para iPhone sem assinatura) | Sucesso na primeira execução. Testes Swift passaram, incluindo os vetores HMAC iguais aos do PC. Artefato `ComandoPC-ipa` (~290 KB) gerado |
+| 10/12/2026 | `dotnet test` com os comandos da 0.2 (key.char, energia, teclas de mídia, hello) | 63/63 |
+| 10/12/2026 | Autoteste ponta a ponta 0.2 | 17/17. Ajustado o passo do cursor (começa no centro da tela; antes falhava quando o cursor estava na borda entre monitores) |
+
+## Roteiro de teste no iPhone (0.2)
+Para passar cada item de "Implementado" para "Validado". Antes: atualizar o ComandoPC do PC e reinstalar o app do iPhone.
+
+1. **Barra de digitação** (Bloco de Notas aberto no PC): abrir o app e conectar, e o teclado **não** deve abrir sozinho. Tocar no campo e digitar `Olá, ação! Çé 100%`. Apagar 3 letras, digitar de novo, Enter. O texto no PC deve ser idêntico, sem letras duplicadas. Ocultar o teclado e tocar de novo no campo.
+2. **Navegador** (Chrome/Edge): nova aba, endereço, digitar um site, Enter, voltar, avançar, atualizar, próxima/anterior aba, fechar aba, reabrir, tela cheia, zoom.
+3. **Mídia**: vídeo do YouTube com o foco no player. Play/pausa, volume +/−, mudo, voltar/avançar, mais rápido/lento, tela cheia, fechar aba. Repetir no VLC com o perfil VLC.
+4. **Janelas**: Iniciar, área de trabalho, Alt+Tab (tocar "Próxima" 2×, "Escolher"), apps abertos, minimizar, Gerenciador de Tarefas, Explorador, Win+V.
+5. **Teclas**: no Bloco de Notas, teclado numérico (com e sem Num Lock), setas, Home/End, PgUp/PgDn, F5, Caps Lock.
+6. **Atalhos**: travar Ctrl, tocar "C" no teclado (copia), conferir que Ctrl solta. Copiar/Colar/Desfazer prontos. Travar Shift e desligar o Wi-Fi do iPhone: no PC, o Shift deve ser solto.
+7. **Energia**: Bloquear (confirmar), depois desligar a opção no PC e tentar de novo, e o iPhone deve mostrar o aviso de comando desativado. Suspender/reiniciar/desligar só quando puder.
+8. **Ajustes**: mudar sensibilidade, tema claro, desligar vibração, esconder um painel e reordenar; fechar e abrir o app; tudo deve continuar como foi deixado. Sistema → conferir versão do ComandoPC e do Windows.

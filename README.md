@@ -12,6 +12,7 @@ O projeto tem duas aplicações:
 | [docs/01-analise-referencias.md](docs/01-analise-referencias.md) | Análise individual dos prints, telas consolidadas, exclusões e dúvidas |
 | [docs/02-arquitetura.md](docs/02-arquitetura.md) | Decisões técnicas, estrutura de pastas e limitações |
 | [docs/03-protocolo.md](docs/03-protocolo.md) | Transporte, descoberta, pareamento, mensagens e segurança |
+| [docs/04-limitacoes.md](docs/04-limitacoes.md) | Limites técnicos (players, janelas de administrador, Win+L, Fn…) e as alternativas adotadas |
 | [docs/acompanhamento.md](docs/acompanhamento.md) | Estado de cada funcionalidade e dos testes |
 
 ## Software desktop (Windows)
