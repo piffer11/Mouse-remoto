@@ -18,8 +18,8 @@ final class TypingDiffTests: XCTestCase {
     }
 
     func testAutocorrectionReplacesOnlyTheChangedTail() {
-        // "voce " → "você " (correção do iOS): apaga "ce " e digita "cê ".
-        XCTAssertEqual(delta("voce ", "você "), TypingDelta(backspaces: 3, text: "cê "))
+        // "voce " → "você " (correção do iOS): mantém "voc", apaga "e " e digita "ê ".
+        XCTAssertEqual(delta("voce ", "você "), TypingDelta(backspaces: 2, text: "ê "))
     }
 
     func testPasteAndUnchangedText() {

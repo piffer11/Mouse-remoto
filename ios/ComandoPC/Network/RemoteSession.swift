@@ -377,7 +377,7 @@ final class RemoteSession: ObservableObject {
 
     private func command<P: Encodable>(_ type: String, _ payload: P) {
         guard case .connected = phase, let conn = connection else { return }
-        try? sendMessage(type, payload, on: conn)
+        _ = try? sendMessage(type, payload, on: conn)
         lastCommandAt = Date()
     }
 
