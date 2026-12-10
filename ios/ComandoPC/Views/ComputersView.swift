@@ -6,7 +6,9 @@ struct ComputersView: View {
     @EnvironmentObject private var store: ComputerStore
     @EnvironmentObject private var discovery: Discovery
     @EnvironmentObject private var session: RemoteSession
+    @EnvironmentObject private var settings: AppSettings
 
+    @State private var showSettings = false
     @State private var showManual = false
     @State private var manualTarget: (host: String, port: UInt16)?
     @State private var pendingRemoval: SavedComputer?
@@ -90,8 +92,16 @@ struct ComputersView: View {
                 // Reconecta sozinho ao último computador usado (uma vez por abertura do app).
                 guard !triedAutoConnect else { return }
                 triedAutoConnect = true
+                guard settings.autoConnectOnLaunch else { return }
                 if let last = store.lastUsed, session.phase == .idle { session.connect(to: last) }
             }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showSettings = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Ajustes")
+                }
+            }
+            .sheet(isPresented: $showSettings) { SettingsView() }
         }
     }
 

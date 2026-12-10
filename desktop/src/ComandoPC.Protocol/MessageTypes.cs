@@ -27,6 +27,11 @@ public static class MessageTypes
     public const string KeyPress = "key.press";
     public const string KeyDown = "key.down";
     public const string KeyUp = "key.up";
+    /// <summary>Caractere enviado como a tecla física do layout atual do PC (ex.: "&gt;" = Shift+ponto no ABNT2).</summary>
+    public const string KeyChar = "key.char";
+
+    // Sistema
+    public const string SystemPower = "system.power";
 }
 
 /// <summary>Códigos de erro enviados em <see cref="MessageTypes.Error"/> e <see cref="MessageTypes.AuthFail"/>.</summary>
@@ -50,4 +55,8 @@ public static class ErrorCodes
     public const string TooManyAttempts = "too_many_attempts";
     public const string RateLimited = "rate_limited";
     public const string Denied = "denied";
+
+    // Comandos
+    public const string UnmappedChar = "unmapped_char";
+    public const string PowerDisabled = "power_disabled";
 }

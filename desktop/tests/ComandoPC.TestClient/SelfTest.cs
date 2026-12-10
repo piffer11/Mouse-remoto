@@ -21,6 +21,7 @@ internal sealed class SelfTest
 
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
     private const int VkLShift = 0xA0;
+    private const int VkLControl = 0xA2;
 
     private readonly List<(string Name, Outcome Outcome, string Detail)> _results = [];
 
@@ -136,6 +137,10 @@ internal sealed class SelfTest
 
             await Step("Movimento do cursor", async () =>
             {
+                // Começa no centro da tela principal: perto da borda entre monitores o Windows pode desviar o cursor.
+                var screen = System.Windows.Forms.Screen.PrimaryScreen!.Bounds;
+                NativeTestHelpers.SetCursorPos(screen.Left + screen.Width / 2, screen.Top + screen.Height / 2);
+                await Task.Delay(50);
                 var before = InputInjector.CursorPosition();
                 await client!.SendAsync(MessageTypes.MouseMove, new MouseMovePayload(60, 40));
                 var after = await WaitForAsync(() => InputInjector.CursorPosition(), p => p != before);
@@ -189,6 +194,45 @@ internal sealed class SelfTest
                 return afterBackspace.EndsWith("linha 2\t") && final == "AZ"
                     ? Pass("Backspace×3 apagou \"fim\"; Ctrl+A + \"Z\" substituiu tudo; Home + \"A\" → \"AZ\"")
                     : Fail($"após backspace: \"{afterBackspace}\"; final: \"{final}\"");
+            });
+
+            await Step("Teclas auxiliares: teclado numérico e operadores", async () =>
+            {
+                if (!target.IsForeground) return Skip(skipReason);
+                await client!.SendAsync(MessageTypes.KeyPress, new KeyPressPayload("end", null));
+                foreach (var key in new[] { "num1", "num2", "numadd", "num3", "nummultiply", "numdecimal", "numsubtract", "numdivide", "num0" })
+                    await client.SendAsync(MessageTypes.KeyPress, new KeyPressPayload(key, null));
+                var typed = await WaitForAsync(() => target.Text, t => t.Length >= 11);
+                // A tecla decimal do teclado numérico produz "," ou "." conforme o idioma do Windows.
+                return typed is "AZ12+3*,-/0" or "AZ12+3*.-/0" ? Pass($"\"{typed}\"") : Fail($"recebido \"{typed}\"");
+            });
+
+            await Step("Caracteres pela tecla física do layout do PC (key.char)", async () =>
+            {
+                if (!target.IsForeground) return Skip(skipReason);
+                await client!.SendAsync(MessageTypes.KeyPress, new KeyPressPayload("a", [KeyNames.Ctrl]));
+                const string chars = "><?@][=/";
+                foreach (var c in chars)
+                    await client.SendAsync(MessageTypes.KeyChar, new KeyCharPayload(c.ToString(), null));
+                var typed = await WaitForAsync(() => target.Text, t => !t.StartsWith("AZ", StringComparison.Ordinal) && t.Length >= chars.Length);
+                return typed == chars
+                    ? Pass($"\"{typed}\" digitado com as teclas reais (Shift/AltGr quando o layout exige)")
+                    : Fail($"recebido \"{typed}\"");
+            });
+
+            await Step("Modificadora travada pelo app (Ctrl preso + A, depois solto)", async () =>
+            {
+                if (!target.IsForeground) return Skip(skipReason);
+                await client!.SendAsync(MessageTypes.KeyDown, new KeyStatePayload(KeyNames.Ctrl));
+                var held = await WaitForAsync(() => NativeTestHelpers.IsKeyDown(VkLControl), down => down);
+                await client.SendAsync(MessageTypes.KeyPress, new KeyPressPayload("a", [KeyNames.Ctrl])); // Ctrl já preso não é repetido
+                await client.SendAsync(MessageTypes.KeyUp, new KeyStatePayload(KeyNames.Ctrl));
+                var releasedCtrl = await WaitForAsync(() => !NativeTestHelpers.IsKeyDown(VkLControl), up => up);
+                await client.SendAsync(MessageTypes.KeyText, new KeyTextPayload("OK"));
+                var typed = await WaitForAsync(() => target.Text, t => t == "OK");
+                return held && releasedCtrl && typed == "OK"
+                    ? Pass("Ctrl preso + A selecionou tudo; Ctrl solto; \"OK\" substituiu o texto")
+                    : Fail($"preso={held}, solto={releasedCtrl}, texto=\"{typed}\"");
             });
 
             await Step("Tecla presa é solta quando a conexão cai", async () =>

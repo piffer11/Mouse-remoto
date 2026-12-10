@@ -2,7 +2,9 @@ namespace ComandoPC.Protocol;
 
 // Cargas úteis do handshake, pareamento e sessão.
 
-public sealed record HelloPayload(string ServerId, string Name, int Version, string Nonce) : IValidatablePayload
+/// <summary>Primeira mensagem do PC. AppVersion e Os são informativos (opcionais; adicionados na v0.2).</summary>
+public sealed record HelloPayload(string ServerId, string Name, int Version, string Nonce,
+    string? AppVersion = null, string? Os = null) : IValidatablePayload
 {
     public string? Validate() =>
         !Guid.TryParse(ServerId, out _) ? "serverId inválido"

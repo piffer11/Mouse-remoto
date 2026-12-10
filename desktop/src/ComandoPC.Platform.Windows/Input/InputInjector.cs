@@ -79,6 +79,37 @@ public sealed class InputInjector
     }
 
     /// <summary>
+    /// Pressiona a tecla física que produz <paramref name="c"/> no layout de teclado da janela em primeiro plano,
+    /// com as modificadoras que esse layout exige (Shift, AltGr) mais as extras pedidas.
+    /// Retorna false se o caractere não existe nesse layout. Teclas mortas (~ ^ ´ ` no ABNT2) ficam pendentes
+    /// até o próximo caractere, como num teclado físico.
+    /// </summary>
+    public bool PressChar(char c, IReadOnlyList<string> extraModifiers, Func<string, bool> isHeld)
+    {
+        var layout = GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(), out _));
+        var scan = VkKeyScanEx(c, layout);
+        if (scan == -1) return false;
+
+        var vk = (ushort)(scan & 0xFF);
+        var shiftState = (scan >> 8) & 0xFF;
+        var modifiers = new List<string>();
+        if ((shiftState & 1) != 0) modifiers.Add(KeyNames.Shift);
+        if ((shiftState & 2) != 0) modifiers.Add(KeyNames.Ctrl);
+        if ((shiftState & 4) != 0) modifiers.Add(KeyNames.Alt); // Ctrl+Alt = AltGr no Windows
+        foreach (var extra in extraModifiers)
+            if (!modifiers.Contains(extra)) modifiers.Add(extra);
+        modifiers.RemoveAll(m => isHeld(m));
+
+        var inputs = new List<NativeInput.Input>(modifiers.Count * 2 + 2);
+        inputs.AddRange(modifiers.Select(m => KeyInput(m, up: false)));
+        inputs.Add(Key(vk, up: false, extended: false));
+        inputs.Add(Key(vk, up: true, extended: false));
+        inputs.AddRange(Enumerable.Reverse(modifiers).Select(m => KeyInput(m, up: true)));
+        Send(inputs.ToArray());
+        return true;
+    }
+
+    /// <summary>
     /// Digita texto como caracteres Unicode: funciona com acentos (ç, ã, é...) em qualquer layout de teclado.
     /// \n vira Enter e \t vira Tab.
     /// </summary>

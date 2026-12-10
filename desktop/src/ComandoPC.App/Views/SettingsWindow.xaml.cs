@@ -27,6 +27,7 @@ public partial class SettingsWindow : Window
         NameHint.Text = $"Deixe em branco para usar o nome do computador ({Environment.MachineName}).";
         PortBox.Text = host.Settings.Port.ToString();
         AutoStartBox.IsChecked = AutoStart.IsEnabled();
+        AllowPowerBox.IsChecked = host.Settings.AllowPowerCommands;
         FingerprintText.Text = host.FingerprintText;
         DataPathText.Text = $"Dados e logs: {host.Paths.Root}";
 
@@ -86,7 +87,12 @@ public partial class SettingsWindow : Window
             return;
         }
 
-        var updated = _host.Settings with { DisplayName = NameBox.Text.Trim(), Port = port };
+        var updated = _host.Settings with
+        {
+            DisplayName = NameBox.Text.Trim(),
+            Port = port,
+            AllowPowerCommands = AllowPowerBox.IsChecked == true,
+        };
         if (updated.Validate() is { } problem)
         {
             ShowSaveMessage(problem, isError: true);

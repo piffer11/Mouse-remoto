@@ -19,13 +19,39 @@ final class RemoteSession: ObservableObject {
         case left, right, middle
     }
 
-    @Published private(set) var phase: Phase = .idle
+    /// Aviso curto exibido sobre os controles (erro devolvido pelo PC ou confirmação de envio).
+    struct Notice: Equatable, Identifiable {
+        let id = UUID()
+        let text: String
+        let isError: Bool
+    }
+
+    /// Dados do PC conectado, para a tela de diagnóstico.
+    struct ServerInfo: Equatable {
+        let name: String
+        let appVersion: String?
+        let os: String?
+        let address: String?
+        let fingerprint: String?
+        let protocolVersion: Int
+    }
+
+    @Published private(set) var phase: Phase = .idle {
+        didSet { if case .failed(let message) = phase { lastError = message } }
+    }
     @Published private(set) var latencyMs: Int?
     /// Controla a folha de pareamento na lista de computadores.
     @Published var isPairing = false
+    @Published private(set) var notice: Notice?
+    @Published private(set) var serverInfo: ServerInfo?
+    @Published private(set) var lastError: String?
+    /// Momento do último comando enviado (o PC solta teclas presas após 30 s sem comandos).
+    private(set) var lastCommandAt = Date.distantPast
 
     private let store: ComputerStore
     private let discovery: Discovery
+    private let settings: AppSettings
+    private var noticeTask: Task<Void, Never>?
 
     private var connection: FrameConnection?
     private var helloNonce = Data()
@@ -46,9 +72,10 @@ final class RemoteSession: ObservableObject {
     private static let silenceLimit: TimeInterval = 6
     private static let reconnectDelays: [Double] = [0.5, 1, 2, 3, 5, 8]
 
-    init(store: ComputerStore, discovery: Discovery) {
+    init(store: ComputerStore, discovery: Discovery, settings: AppSettings) {
         self.store = store
         self.discovery = discovery
+        self.settings = settings
     }
 
     var showsControl: Bool {
@@ -58,7 +85,43 @@ final class RemoteSession: ObservableObject {
         }
     }
 
+    var isConnected: Bool {
+        if case .connected = phase { return true }
+        return false
+    }
+
+    var statusDescription: String {
+        switch phase {
+        case .idle: return "Desconectado"
+        case .connecting(let name): return "Conectando a \(name)…"
+        case .enterCode: return "Aguardando o código de pareamento"
+        case .awaitingApproval: return "Aguardando aprovação no computador"
+        case .connected(let name): return "Conectado a \(name)"
+        case .reconnecting(let name): return "Reconectando a \(name)…"
+        case .failed: return "Falha na conexão"
+        }
+    }
+
+    func reconnectNow() {
+        guard let computer = currentComputer ?? store.lastUsed else { return }
+        connect(to: computer)
+    }
+
+    func showNotice(_ text: String, isError: Bool = false) {
+        let notice = Notice(text: text, isError: isError)
+        self.notice = notice
+        noticeTask?.cancel()
+        noticeTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 4_000_000_000)
+            guard let self, !Task.isCancelled, self.notice?.id == notice.id else { return }
+            self.notice = nil
+        }
+    }
+
+    func dismissNotice() { notice = nil }
+
     var computerName: String? { currentComputer?.name }
+    var currentServerId: String? { currentComputer?.serverId }
 
     private var deviceName: String {
         let name = UIDevice.current.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -289,9 +352,33 @@ final class RemoteSession: ObservableObject {
         command(MessageType.keyPress, KeyPressPayload(key: key, mods: mods.isEmpty ? nil : mods))
     }
 
+    /// Caractere pela tecla física do layout do PC (atalhos de players como ">" e "]").
+    func pressChar(_ character: String, mods: [String] = []) {
+        command(MessageType.keyChar, KeyCharPayload(text: character, mods: mods.isEmpty ? nil : mods))
+    }
+
+    func keyDown(_ key: String) {
+        command(MessageType.keyDown, KeyStatePayload(key: key))
+    }
+
+    func keyUp(_ key: String) {
+        command(MessageType.keyUp, KeyStatePayload(key: key))
+    }
+
+    /// Comando de energia (a confirmação é feita na tela antes de chamar).
+    func power(_ action: PowerAction) {
+        guard isConnected else {
+            showNotice("Sem conexão com o computador.", isError: true)
+            return
+        }
+        command(MessageType.systemPower, PowerPayload(action: action.rawValue))
+        showNotice("Comando enviado: \(action.title).")
+    }
+
     private func command<P: Encodable>(_ type: String, _ payload: P) {
         guard case .connected = phase, let conn = connection else { return }
         try? sendMessage(type, payload, on: conn)
+        lastCommandAt = Date()
     }
 
     // MARK: - Internos
@@ -321,6 +408,15 @@ final class RemoteSession: ObservableObject {
         reconnectAttempt = 0
         isPairing = false
         pendingPings.removeAll()
+        lastError = nil
+        serverInfo = ServerInfo(
+            name: name,
+            appVersion: hello?.appVersion,
+            os: hello?.os,
+            address: conn.remoteHostPort.map { "\($0.host):\($0.port)" },
+            fingerprint: conn.serverFingerprint.map(Proofs.format),
+            protocolVersion: hello?.version ?? ProtocolConstants.version)
+        lastCommandAt = Date()
         phase = .connected(name)
 
         readTask = Task { [weak self] in
@@ -359,8 +455,30 @@ final class RemoteSession: ObservableObject {
             }
         case MessageType.bye:
             connection?.fail(RemoteError.closedByComputer)
+        case MessageType.error:
+            // Erro de um comando isolado não derruba a sessão: só avisa.
+            if let error = try? message.payload(ErrorPayload.self) {
+                showNotice(Self.describeCommandError(error.code), isError: true)
+            }
         default:
-            break // "error" de um comando isolado não derruba a sessão
+            break
+        }
+    }
+
+    static func describeCommandError(_ code: String) -> String {
+        switch code {
+        case ErrorCode.powerDisabled:
+            return "Os comandos de energia estão desativados no computador (ComandoPC → Configurações)."
+        case ErrorCode.unmappedChar:
+            return "Esse caractere não existe no layout de teclado do computador."
+        case ErrorCode.unknownType:
+            return "O ComandoPC do computador é de uma versão anterior e não reconhece este comando. Atualize-o."
+        case ErrorCode.executionFailed:
+            return "O computador não conseguiu executar o comando. Veja os logs do ComandoPC."
+        case ErrorCode.invalidPayload:
+            return "O computador recusou o comando. Se o ComandoPC do computador for anterior à versão 0.2, atualize-o."
+        default:
+            return "O computador recusou o comando (\(code))."
         }
     }
 
@@ -368,7 +486,8 @@ final class RemoteSession: ObservableObject {
         guard gen == generation else { return }
         teardown()
         let permanent = (error as? RemoteError)?.isPermanent ?? false
-        guard wantsConnection, let computer = currentComputer, !permanent else {
+        lastError = message(for: error)
+        guard wantsConnection, settings.autoReconnect, let computer = currentComputer, !permanent else {
             wantsConnection = false
             phase = .failed(message(for: error))
             return

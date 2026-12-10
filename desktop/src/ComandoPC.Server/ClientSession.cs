@@ -83,7 +83,8 @@ internal sealed class ClientSession : ISessionContext
 
             var nonce = RandomNumberGenerator.GetBytes(ProtocolConstants.NonceBytes);
             await SendAsync(MessageTypes.Hello, new HelloPayload(_deps.Identity.ServerId.ToString(), _deps.Options.ServerName,
-                ProtocolConstants.Version, Convert.ToBase64String(nonce)), _cts.Token).ConfigureAwait(false);
+                ProtocolConstants.Version, Convert.ToBase64String(nonce), _deps.Options.AppVersion, _deps.Options.OsDescription),
+                _cts.Token).ConfigureAwait(false);
 
             authenticated = await AuthenticateOrPairAsync(nonce).ConfigureAwait(false);
             if (!authenticated) return;

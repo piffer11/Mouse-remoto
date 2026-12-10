@@ -84,6 +84,18 @@ internal static class NativeInput
     [DllImport("user32.dll", SetLastError = true)]
     public static extern bool GetCursorPos(out Point lpPoint);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern short VkKeyScanEx(char ch, IntPtr dwhkl);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetKeyboardLayout(uint idThread);
+
+    [DllImport("user32.dll")]
+    public static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
     public static Input Mouse(uint flags, int dx = 0, int dy = 0, int data = 0) => new()
     {
         Type = InputMouse,

@@ -16,6 +16,9 @@ public sealed record AppSettings
     /// <summary>Exibe o assistente de configuração na próxima abertura.</summary>
     public bool FirstRunCompleted { get; init; }
 
+    /// <summary>Permite que dispositivos pareados desliguem, reiniciem, suspendam, bloqueiem ou encerrem a sessão.</summary>
+    public bool AllowPowerCommands { get; init; } = true;
+
     public string EffectiveName => string.IsNullOrWhiteSpace(DisplayName) ? Environment.MachineName : DisplayName.Trim();
 
     public string? Validate() =>

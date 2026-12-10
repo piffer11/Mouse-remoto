@@ -71,6 +71,22 @@ public sealed record KeyPressPayload(string Key, string[]? Mods) : IValidatableP
     }
 }
 
+/// <summary>
+/// Um caractere enviado como tecla física do layout do PC, com modificadoras opcionais.
+/// Útil para atalhos de players (YouTube "&gt;", VLC "]") que não reagem a texto Unicode.
+/// </summary>
+public sealed record KeyCharPayload(string Text, string[]? Mods) : IValidatablePayload
+{
+    public string? Validate()
+    {
+        if (Text is not { Length: 1 } || char.IsControl(Text[0]) || char.IsSurrogate(Text[0])) return "caractere inválido";
+        if (Mods is null) return null;
+        if (Mods.Length > 4) return "modificadoras demais";
+        if (Mods.Distinct(StringComparer.Ordinal).Count() != Mods.Length) return "modificadora repetida";
+        return Mods.All(KeyNames.IsModifier) ? null : "modificadora inválida";
+    }
+}
+
 /// <summary>Pressionar ou soltar uma tecla isoladamente (modificadoras presas, por exemplo).</summary>
 public sealed record KeyStatePayload(string Key) : IValidatablePayload
 {

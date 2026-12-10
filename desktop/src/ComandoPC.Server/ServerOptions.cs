@@ -11,6 +11,10 @@ public sealed record ServerOptions
     public System.Net.IPAddress? ListenAddress { get; init; }
     public string ServerName { get; init; } = Environment.MachineName;
 
+    /// <summary>Versão do software desktop e do sistema, enviadas no hello (exibidas no diagnóstico do iPhone).</summary>
+    public string? AppVersion { get; init; }
+    public string? OsDescription { get; init; }
+
     /// <summary>Tempo máximo entre conectar e se autenticar (ou pedir pareamento).</summary>
     public TimeSpan HandshakeTimeout { get; init; } = TimeSpan.FromSeconds(10);
 

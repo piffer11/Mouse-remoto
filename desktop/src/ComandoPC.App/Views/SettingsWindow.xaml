@@ -40,6 +40,7 @@
                     <TextBox x:Name="PortBox" Margin="0,4,0,0" Width="110" HorizontalAlignment="Left" MaxLength="5" />
 
                     <CheckBox x:Name="AutoStartBox" Content="Iniciar automaticamente com o Windows" Margin="0,14,0,0" />
+                    <CheckBox x:Name="AllowPowerBox" Content="Permitir comandos de energia pelo iPhone (desligar, reiniciar, suspender, bloquear)" Margin="0,8,0,0" />
 
                     <DockPanel Margin="0,14,0,0">
                         <Button DockPanel.Dock="Right" Content="Salvar" Style="{StaticResource PrimaryButton}" Click="OnSave" />

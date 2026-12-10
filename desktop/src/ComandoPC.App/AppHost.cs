@@ -3,6 +3,7 @@ using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using ComandoPC.Platform.Windows.Discovery;
 using ComandoPC.Platform.Windows.Input;
+using ComandoPC.Platform.Windows.Shell;
 using ComandoPC.Platform.Windows.Storage;
 using ComandoPC.Protocol;
 using ComandoPC.Server;
@@ -76,7 +77,8 @@ public sealed class AppHost : IAsyncDisposable
         if (Server is { State: ServerState.Running }) return;
         var options = BuildOptions();
         var server = new RemoteControlServer(options, Identity, Devices, Pairing, _approver,
-            [new MouseCommandHandler(_injector), new KeyboardCommandHandler(_injector)],
+            [new MouseCommandHandler(_injector), new KeyboardCommandHandler(_injector),
+             new PowerCommandHandler(new WindowsPowerController(), () => Settings.AllowPowerCommands, Log)],
             new WindowsHeldInputReleaser(_injector), Log);
         server.StateChanged += RaiseStatusChanged;
         server.Sessions.Changed += OnSessionsChanged;
@@ -131,7 +133,13 @@ public sealed class AppHost : IAsyncDisposable
 
     public string FingerprintText => Proofs.FormatFingerprint(Identity.Fingerprint);
 
-    private ServerOptions BuildOptions() => new() { Port = Settings.Port, ServerName = Settings.EffectiveName };
+    private ServerOptions BuildOptions() => new()
+    {
+        Port = Settings.Port,
+        ServerName = Settings.EffectiveName,
+        AppVersion = Version,
+        OsDescription = $"Windows {Environment.OSVersion.Version}",
+    };
 
     private int _lastSessionCount;
 

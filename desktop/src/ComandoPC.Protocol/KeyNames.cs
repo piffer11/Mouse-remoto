@@ -26,6 +26,10 @@ public static class KeyNames
         "num0", "num1", "num2", "num3", "num4", "num5", "num6", "num7", "num8", "num9",
         "numadd", "numsubtract", "nummultiply", "numdivide", "numdecimal", "numenter",
         "plus", "minus", "comma", "period",
+        // Teclas globais de mídia, volume e navegador (funcionam com qualquer app em primeiro plano)
+        "mediaplaypause", "medianext", "mediaprevious", "mediastop",
+        "volumeup", "volumedown", "volumemute",
+        "browserback", "browserforward", "browserrefresh", "browserstop", "browserhome", "browsersearch",
     ];
 
     private static readonly HashSet<string> All = BuildAll();

@@ -61,6 +61,20 @@ public static class VirtualKeyMap
             ["minus"] = new(0xBD, false),
             ["comma"] = new(0xBC, false),
             ["period"] = new(0xBE, false),
+
+            ["mediaplaypause"] = new(0xB3, true),
+            ["medianext"] = new(0xB0, true),
+            ["mediaprevious"] = new(0xB1, true),
+            ["mediastop"] = new(0xB2, true),
+            ["volumeup"] = new(0xAF, true),
+            ["volumedown"] = new(0xAE, true),
+            ["volumemute"] = new(0xAD, true),
+            ["browserback"] = new(0xA6, true),
+            ["browserforward"] = new(0xA7, true),
+            ["browserrefresh"] = new(0xA8, true),
+            ["browserstop"] = new(0xA9, true),
+            ["browsersearch"] = new(0xAA, true),
+            ["browserhome"] = new(0xAC, true),
         };
 
         for (var c = 'a'; c <= 'z'; c++) map[c.ToString()] = new((ushort)char.ToUpperInvariant(c), false);

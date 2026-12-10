@@ -33,6 +33,8 @@ enum MessageType {
     static let keyPress = "key.press"
     static let keyDown = "key.down"
     static let keyUp = "key.up"
+    static let keyChar = "key.char"
+    static let systemPower = "system.power"
 }
 
 enum ErrorCode {
@@ -45,11 +47,28 @@ enum ErrorCode {
     static let rateLimited = "rate_limited"
     static let denied = "denied"
     static let handshakeTimeout = "handshake_timeout"
+    static let unmappedChar = "unmapped_char"
+    static let powerDisabled = "power_disabled"
+    static let unknownType = "unknown_type"
+    static let invalidPayload = "invalid_payload"
+    static let executionFailed = "execution_failed"
+}
+
+enum PowerAction: String, CaseIterable, Identifiable {
+    case lock, sleep, logoff, restart, shutdown
+    var id: String { rawValue }
 }
 
 // MARK: - Cargas úteis (nomes em camelCase, iguais ao JSON do PC)
 
-struct HelloPayload: Decodable { let serverId: String; let name: String; let version: Int; let nonce: String }
+struct HelloPayload: Decodable {
+    let serverId: String
+    let name: String
+    let version: Int
+    let nonce: String
+    let appVersion: String? // PC v0.2+
+    let os: String?
+}
 struct AuthPayload: Encodable { let deviceId: String; let mac: String }
 struct AuthOkPayload: Decodable { let session: String; let serverName: String }
 struct AuthFailPayload: Decodable { let reason: String; let retryAfterSeconds: Int }
@@ -63,6 +82,9 @@ struct MouseScrollPayload: Encodable { let dx: Double; let dy: Double }
 struct KeyTextPayload: Encodable { let text: String }
 struct KeyPressPayload: Encodable { let key: String; let mods: [String]? }
 struct KeyStatePayload: Encodable { let key: String }
+/// Caractere enviado como a tecla física do layout do PC (ex.: ">" no YouTube, "]" no VLC).
+struct KeyCharPayload: Encodable { let text: String; let mods: [String]? }
+struct PowerPayload: Encodable { let action: String }
 struct EmptyPayload: Codable {}
 
 // MARK: - Envelope e quadros

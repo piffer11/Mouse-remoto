@@ -58,7 +58,8 @@ public sealed class MouseCommandHandler(InputInjector injector) : ICommandHandle
 public sealed class KeyboardCommandHandler(InputInjector injector) : ICommandHandler
 {
     public IReadOnlyCollection<string> MessageTypes { get; } =
-        [Protocol.MessageTypes.KeyText, Protocol.MessageTypes.KeyPress, Protocol.MessageTypes.KeyDown, Protocol.MessageTypes.KeyUp];
+        [Protocol.MessageTypes.KeyText, Protocol.MessageTypes.KeyPress, Protocol.MessageTypes.KeyDown, Protocol.MessageTypes.KeyUp,
+         Protocol.MessageTypes.KeyChar];
 
     public ValueTask HandleAsync(CommandContext context, CancellationToken ct)
     {
@@ -75,6 +76,12 @@ public sealed class KeyboardCommandHandler(InputInjector injector) : ICommandHan
                 // Modificadoras já presas pela sessão (ex.: Ctrl travado no app) não são pressionadas de novo.
                 var mods = (press.Mods ?? []).Where(m => !held.IsHeld(new HeldInput(HeldInputKind.Key, m))).ToList();
                 injector.Press(press.Key, mods);
+                break;
+
+            case Protocol.MessageTypes.KeyChar:
+                var keyChar = ProtocolJson.GetPayload<KeyCharPayload>(envelope);
+                if (!injector.PressChar(keyChar.Text[0], keyChar.Mods ?? [], m => held.IsHeld(new HeldInput(HeldInputKind.Key, m))))
+                    throw new ProtocolException(ErrorCodes.UnmappedChar, keyChar.Text);
                 break;
 
             case Protocol.MessageTypes.KeyDown:
