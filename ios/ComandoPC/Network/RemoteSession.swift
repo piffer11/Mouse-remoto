@@ -465,7 +465,7 @@ final class RemoteSession: ObservableObject {
         }
     }
 
-    static func describeCommandError(_ code: String) -> String {
+    nonisolated static func describeCommandError(_ code: String) -> String {
         switch code {
         case ErrorCode.powerDisabled:
             return "Os comandos de energia estão desativados no computador (ComandoPC → Configurações)."
