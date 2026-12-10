@@ -17,6 +17,17 @@ O projeto tem duas aplicações:
 
 ## Software desktop (Windows)
 
+### Usar em outro computador (sem instalar nada)
+1. Baixe o artefato **ComandoPC-windows-exe** da execução mais recente do workflow "Desktop (Windows)" no GitHub Actions (ou gere com o comando abaixo).
+2. Descompacte e copie o `ComandoPC.exe` (~67 MB) para uma pasta fixa do PC, por exemplo `Documentos\ComandoPC`. Não precisa instalar o .NET: ele já vem dentro do arquivo.
+3. Abra o `ComandoPC.exe`. Na primeira vez:
+   - o Windows SmartScreen pode avisar "o Windows protegeu o computador" (o arquivo ainda não tem assinatura digital): clique em **Mais informações → Executar assim mesmo**. Com o Controle Inteligente de Aplicativos ligado, o Windows bloqueia (L10);
+   - libere o acesso no firewall para **redes privadas** e confira se a rede Wi-Fi do PC está como **Privada**.
+4. No iPhone, o PC aparece em "Na rede": toque e digite o código. Cada computador é pareado uma vez.
+
+Requisitos: Windows 10 1809+ ou 11, 64 bits (x64). PCs com processador ARM não são atendidos por este .exe.
+
+### Desenvolvimento
 Requisitos: Windows 10 1809+ ou 11 e .NET 10 SDK. Veja a limitação L10 (Controle Inteligente de Aplicativos) em [docs/02-arquitetura.md](docs/02-arquitetura.md).
 
 | Ação | Comando (na pasta `desktop/`) |
@@ -25,6 +36,7 @@ Requisitos: Windows 10 1809+ ou 11 e .NET 10 SDK. Veja a limitação L10 (Contro
 | Testes automatizados | `dotnet test tests/ComandoPC.Tests` |
 | Autoteste ponta a ponta (efeitos reais no Windows) | `dotnet run --project tests/ComandoPC.TestClient -- selftest` |
 | Executar o app de bandeja | `dotnet run --project src/ComandoPC.App` |
+| Gerar o `ComandoPC.exe` único (sem .NET no PC de destino) | `dotnet publish src/ComandoPC.App -p:PublishProfile=ExeUnico` → `desktop/dist/ComandoPC.exe` |
 | Simular o iPhone contra o app em execução | `dotnet run --project tests/ComandoPC.TestClient -- pair 127.0.0.1` e depois `-- connect` |
 
 Estrutura:

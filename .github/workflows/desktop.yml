@@ -37,11 +37,13 @@ jobs:
       - name: Testes automatizados
         run: dotnet test tests/ComandoPC.Tests -c Release --no-build
 
-      - name: Publicar o app
-        run: dotnet publish src/ComandoPC.App -c Release -o publish
+      - name: Gerar ComandoPC.exe (arquivo único, não precisa instalar o .NET)
+        run: |
+          dotnet publish src/ComandoPC.App -p:PublishProfile=ExeUnico
+          Get-ChildItem dist | Format-Table Name, Length
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ComandoPC-windows
-          path: desktop/publish
+          name: ComandoPC-windows-exe
+          path: desktop/dist/ComandoPC.exe
           retention-days: 30

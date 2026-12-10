@@ -13,7 +13,7 @@ Estados: **Pendente** · **Em desenvolvimento** · **Implementado** · **Em test
 | 3 — Interface principal | Implementado (0.2) | Barra de painéis, barra de digitação, avisos, ajustes. Aguarda teste no iPhone |
 | 4 — Controles | Implementado (0.2) | Navegador, mídia, janelas, teclas auxiliares, modificadoras, energia. Lado PC testado no autoteste; aguarda teste no iPhone |
 | 5 — Integração e testes | Em andamento | Testes automatizados no PC e no CI; roteiro de teste no iPhone na seção abaixo |
-| 6 — Finalização | Pendente | Instalador, regra de firewall (rede privada), assinatura de código |
+| 6 — Finalização | Em andamento | `ComandoPC.exe` único já gerado (CI: artefato `ComandoPC-windows-exe`). Faltam instalador, regra de firewall (rede privada) e assinatura de código |
 
 ## Funcionalidades — software desktop
 | Funcionalidade | Ref. | Estado | Testes |
@@ -42,6 +42,7 @@ Estados: **Pendente** · **Em desenvolvimento** · **Implementado** · **Em test
 | Dispositivos autorizados (lista, conectado, revogar) | 14, 15 | Implementado | Não testado visualmente |
 | Configurações e diagnóstico (nome, porta, IPs, mDNS, teste de descoberta, logs) | 14 | Implementado | Não testado visualmente |
 | Logs estruturados JSON com rotação de 7 dias | 17 | Implementado | — |
+| `ComandoPC.exe` em arquivo único, autocontido (win-x64, ~67 MB, sem instalar o .NET) | 6 | Em testes | Gerado e iniciado neste PC (inicializou e passou a vez para a instância aberta, código 0). Falta rodar num PC sem .NET |
 | `key.char`: caractere pela tecla física do layout ativo (Shift/AltGr automáticos) | 0.2 | Implementado | Unitários + autoteste: `><?@][=/` no layout do PC: passou (10/12) |
 | Teclado numérico, operadores, F1–F24, Ins/Del/Home/End/PgUp/PgDn, PrtSc, Pause, NumLock | 0.2 | Implementado | Autoteste: `12+3*,-/0` pelo teclado numérico: passou (10/12) |
 | Modificadora travada pelo app (key.down/up) sem repetição em key.press | 0.2 | Implementado | Autoteste: Ctrl travado + A, Ctrl solto: passou (10/12) |

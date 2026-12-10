@@ -15,6 +15,7 @@ ios/ComandoPC/Info.plist
 ios/Payload/
 *.ipa
 desktop/publish/
+desktop/dist/
 
 # Prints de referência (app comercial de terceiros e dados da máquina): ficam só no PC
 Prints/
