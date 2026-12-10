@@ -183,6 +183,10 @@ private struct ManualAddSheet: View {
     @State private var host = ""
     @State private var port = String(ProtocolConstants.defaultPort)
 
+    init(onSubmit: @escaping (String, UInt16) -> Void) {
+        self.onSubmit = onSubmit
+    }
+
     private var target: (String, UInt16)? {
         let trimmed = host.trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty, trimmed.count <= 253, !trimmed.contains(" "),

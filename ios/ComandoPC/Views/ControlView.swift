@@ -159,6 +159,11 @@ private struct MouseButtonView: View {
     let onChange: (Bool) -> Void
     @State private var isDown = false
 
+    init(title: String, onChange: @escaping (Bool) -> Void) {
+        self.title = title
+        self.onChange = onChange
+    }
+
     var body: some View {
         RoundedRectangle(cornerRadius: 16, style: .continuous)
             .fill(isDown ? Theme.accent : Color.white.opacity(0.1))
