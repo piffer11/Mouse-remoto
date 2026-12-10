@@ -44,7 +44,14 @@ jobs:
             grep -iE "error|fail|crash|exited|signal|fatal" test.log | grep -v "^\s*$" | sort -u | head -8 > problems.txt || true
             while IFS= read -r line; do echo "::error::${line//$GITHUB_WORKSPACE\//}"; done < problems.txt
             # Final do log numa única anotação (quebras de linha como %0A).
-            echo "::error title=Fim do log::$(tail -n 25 test.log | sed "s|$GITHUB_WORKSPACE/||g" | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+            python3 - <<'PY'
+          import os, re
+          log = open("test.log", encoding="utf-8", errors="replace").read().replace(os.environ["GITHUB_WORKSPACE"] + "/", "")
+          lines = log.splitlines()
+          keep = [l for l in lines if re.search(r"error|failed|Failing|-\[|crash|exited", l, re.I)][:30] + ["--- fim ---"] + lines[-12:]
+          msg = "\n".join(keep).replace("%", "%25").replace("\r", "").replace("\n", "%0A")
+          print("::error title=Resumo dos testes::" + msg)
+          PY
             exit 1
           }
 
