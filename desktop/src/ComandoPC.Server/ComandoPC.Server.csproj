@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Servidor independente de plataforma: TLS, sessões, pareamento, autenticação e despacho de comandos. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ComandoPC.Protocol\ComandoPC.Protocol.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ComandoPC.Tests" />
+  </ItemGroup>
+
+</Project>

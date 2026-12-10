@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Aplicativo de bandeja: composição dos serviços e interface do software desktop. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>ComandoPC</AssemblyName>
+    <RootNamespace>ComandoPC.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Evita ambiguidades entre WPF e Windows Forms (usado só para o ícone da bandeja). -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ComandoPC.Platform.Windows\ComandoPC.Platform.Windows.csproj" />
+    <ProjectReference Include="..\ComandoPC.Server\ComandoPC.Server.csproj" />
+  </ItemGroup>
+
+</Project>

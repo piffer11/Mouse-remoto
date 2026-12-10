@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Cliente de linha de comando que fala o protocolo como o iPhone.
+    Permite validar descoberta, pareamento, reconexão e comandos reais no Windows antes do app iOS existir.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ComandoPC.Protocol\ComandoPC.Protocol.csproj" />
+    <ProjectReference Include="..\..\src\ComandoPC.Server\ComandoPC.Server.csproj" />
+    <ProjectReference Include="..\..\src\ComandoPC.Platform.Windows\ComandoPC.Platform.Windows.csproj" />
+  </ItemGroup>
+
+</Project>

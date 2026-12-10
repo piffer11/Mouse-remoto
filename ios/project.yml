@@ -1,0 +1,50 @@
+# Projeto Xcode gerado pelo XcodeGen (o .xcodeproj não vai para o repositório).
+# No CI (macOS): `xcodegen generate` e depois `xcodebuild`.
+name: ComandoPC
+options:
+  bundleIdPrefix: io.github.piffer11
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  ComandoPC:
+    type: application
+    platform: iOS
+    sources:
+      - path: ComandoPC
+    info:
+      path: ComandoPC/Info.plist
+      properties:
+        CFBundleDisplayName: ComandoPC
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSLocalNetworkUsageDescription: "O ComandoPC procura o seu computador na rede Wi-Fi e se conecta a ele para controlá-lo."
+        NSBonjourServices:
+          - _comandopc._tcp
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.piffer11.comandopc
+        TARGETED_DEVICE_FAMILY: "1"
+    scheme:
+      testTargets:
+        - ComandoPCTests
+  ComandoPCTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ComandoPCTests
+    dependencies:
+      - target: ComandoPC
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.piffer11.comandopc.tests

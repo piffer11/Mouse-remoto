@@ -1,0 +1,24 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+
+# Xcode / iOS
+ios/build/
+ios/DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+ios/*.xcodeproj/
+ios/ComandoPC/Info.plist
+ios/Payload/
+*.ipa
+desktop/publish/
+
+# Prints de referência (app comercial de terceiros e dados da máquina): ficam só no PC
+Prints/
+
+# Sistema
+Thumbs.db
+.DS_Store

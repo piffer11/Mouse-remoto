@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ComandoPC.App/ComandoPC.App.csproj" />
+    <Project Path="src/ComandoPC.Platform.Windows/ComandoPC.Platform.Windows.csproj" />
+    <Project Path="src/ComandoPC.Protocol/ComandoPC.Protocol.csproj" />
+    <Project Path="src/ComandoPC.Server/ComandoPC.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ComandoPC.TestClient/ComandoPC.TestClient.csproj" />
+    <Project Path="tests/ComandoPC.Tests/ComandoPC.Tests.csproj" />
+  </Folder>
+</Solution>

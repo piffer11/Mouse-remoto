@@ -1,0 +1,13 @@
+<Project>
+  <!-- Configurações comuns a todos os projetos da solução desktop. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0</Version>
+    <Product>ComandoPC</Product>
+    <Company>ComandoPC</Company>
+    <Copyright>ComandoPC</Copyright>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

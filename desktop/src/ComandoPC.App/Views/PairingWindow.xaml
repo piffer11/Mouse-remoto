@@ -1,0 +1,26 @@
+<Window x:Class="ComandoPC.App.Views.PairingWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Código de pareamento" Width="400" SizeToContent="Height" ResizeMode="NoResize" Topmost="True"
+        Style="{StaticResource AppWindow}">
+    <StackPanel Margin="28,22,28,18">
+        <TextBlock Text="Digite este código no seu iPhone" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        <TextBlock x:Name="InstructionText" Style="{StaticResource Muted}" TextAlignment="Center" Margin="0,6,0,0" />
+
+        <Border Style="{StaticResource Card}" Margin="0,18,0,0" Padding="10,14">
+            <StackPanel>
+                <TextBlock x:Name="CodeText" FontFamily="Cascadia Mono, Consolas" FontSize="42" FontWeight="Bold"
+                           HorizontalAlignment="Center" Foreground="{StaticResource TextBrush}" />
+                <TextBlock x:Name="ExpiryText" Style="{StaticResource Muted}" HorizontalAlignment="Center" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock x:Name="StatusText" TextAlignment="Center" TextWrapping="Wrap" Margin="0,12,0,0" FontWeight="SemiBold" Visibility="Collapsed" />
+
+        <TextBlock Style="{StaticResource Muted}" FontSize="11.5" TextAlignment="Center" Margin="0,14,0,0"
+                   Text="Por segurança, o código vale por 2 minutos, aceita até 5 tentativas e só pode ser usado uma vez. Depois do pareamento, o iPhone conecta sem código." />
+
+        <Button x:Name="DoneButton" Content="Concluído" Style="{StaticResource PrimaryButton}" Margin="0,18,0,0" Click="OnDone" />
+        <Button x:Name="NewCodeButton" Content="Gerar novo código" Style="{StaticResource LinkButton}" Margin="0,8,0,0" Click="OnNewCode" />
+    </StackPanel>
+</Window>

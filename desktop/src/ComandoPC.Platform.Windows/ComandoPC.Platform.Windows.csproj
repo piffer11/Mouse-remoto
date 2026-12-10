@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Integração com o Windows: injeção de entrada, DPAPI, mDNS, início automático e armazenamento. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ComandoPC.Protocol\ComandoPC.Protocol.csproj" />
+    <ProjectReference Include="..\ComandoPC.Server\ComandoPC.Server.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ComandoPC.Tests" />
+  </ItemGroup>
+
+</Project>

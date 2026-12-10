@@ -1,0 +1,92 @@
+<Window x:Class="ComandoPC.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ComandoPC — Configurações e diagnóstico" Width="540" Height="700" MinWidth="460" MinHeight="420"
+        Style="{StaticResource AppWindow}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="26,20,26,24">
+
+            <!-- Cabeçalho e estado -->
+            <DockPanel>
+                <Image x:Name="LogoImage" Width="40" Height="40" DockPanel.Dock="Left" Margin="0,0,12,0" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="ComandoPC" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock x:Name="VersionText" Style="{StaticResource Muted}" />
+                </StackPanel>
+            </DockPanel>
+
+            <TextBlock Text="SERVIÇO" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="ToggleServiceButton" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="OnToggleService" />
+                        <Button Content="Reiniciar" Style="{StaticResource SecondaryButton}" Click="OnRestartService" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot" Width="10" Height="10" Margin="0,0,8,0" />
+                        <TextBlock x:Name="StatusText" TextWrapping="Wrap" MaxWidth="260" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <TextBlock Text="ESTE COMPUTADOR" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Nome exibido no iPhone" />
+                    <TextBox x:Name="NameBox" Margin="0,4,0,0" MaxLength="40" />
+                    <TextBlock x:Name="NameHint" Style="{StaticResource Muted}" FontSize="11.5" Margin="0,2,0,0" />
+
+                    <TextBlock Text="Porta de comunicação" Margin="0,12,0,0" />
+                    <TextBox x:Name="PortBox" Margin="0,4,0,0" Width="110" HorizontalAlignment="Left" MaxLength="5" />
+
+                    <CheckBox x:Name="AutoStartBox" Content="Iniciar automaticamente com o Windows" Margin="0,14,0,0" />
+
+                    <DockPanel Margin="0,14,0,0">
+                        <Button DockPanel.Dock="Right" Content="Salvar" Style="{StaticResource PrimaryButton}" Click="OnSave" />
+                        <TextBlock x:Name="SaveMessage" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="REDE" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Para adicionar manualmente no iPhone (botão +), use um destes endereços:" Style="{StaticResource Muted}" />
+                    <TextBlock x:Name="AddressesText" FontFamily="Cascadia Mono, Consolas" FontSize="13.5" Margin="0,6,0,0" TextWrapping="Wrap" />
+                    <TextBlock x:Name="MdnsText" Style="{StaticResource Muted}" Margin="0,10,0,0" />
+                    <DockPanel Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Left" x:Name="DiscoverButton" Content="Testar descoberta na rede"
+                                Style="{StaticResource SecondaryButton}" Click="OnTestDiscovery" />
+                        <TextBlock x:Name="DiscoverResult" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="0,10,0,0"
+                               Text="O PC aceita conexões somente da rede local. Se o iPhone não encontrar o computador, confirme que ambos estão no mesmo Wi-Fi e que o Firewall do Windows permite o ComandoPC em redes privadas." />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="SEGURANÇA" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" x:Name="DevicesButton" Style="{StaticResource SecondaryButton}" Click="OnDevices" />
+                        <TextBlock Text="Comunicação criptografada (TLS) e autenticada por dispositivo." TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    </DockPanel>
+                    <TextBlock Text="Impressão digital do certificado deste PC:" Style="{StaticResource Muted}" Margin="0,10,0,0" />
+                    <TextBlock x:Name="FingerprintText" FontFamily="Cascadia Mono, Consolas" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0" />
+                    <Button Content="Parear novo dispositivo…" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,12,0,0" Click="OnPair" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="DIAGNÓSTICO" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock x:Name="DataPathText" Style="{StaticResource Muted}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Abrir pasta de logs" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="OnOpenLogs" />
+                        <Button Content="Rever assistente" Style="{StaticResource SecondaryButton}" Click="OnWizard" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Window>
