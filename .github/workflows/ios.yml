@@ -41,8 +41,10 @@ jobs:
           xcodebuild test -project ComandoPC.xcodeproj -scheme ComandoPC -destination "id=$UDID" \
             CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee test.log || {
             # Publica erros de compilação e falhas de teste como anotações (visíveis sem login).
-            grep -E "error:|failed \(|XCTAssert" test.log | sort -u | head -40 > problems.txt || true
+            grep -iE "error|fail|crash|exited|signal|fatal" test.log | grep -v "^\s*$" | sort -u | head -8 > problems.txt || true
             while IFS= read -r line; do echo "::error::${line//$GITHUB_WORKSPACE\//}"; done < problems.txt
+            # Final do log numa única anotação (quebras de linha como %0A).
+            echo "::error title=Fim do log::$(tail -n 25 test.log | sed "s|$GITHUB_WORKSPACE/||g" | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
             exit 1
           }
 
