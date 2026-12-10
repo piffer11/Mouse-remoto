@@ -76,6 +76,8 @@ Estados: **Pendente** · **Em desenvolvimento** · **Implementado** · **Em test
 | 10/12/2026 | GitHub Actions: workflow **iOS** (macOS 15, XcodeGen, testes no simulador, build Release para iPhone sem assinatura) | Sucesso na primeira execução. Testes Swift passaram, incluindo os vetores HMAC iguais aos do PC. Artefato `ComandoPC-ipa` (~290 KB) gerado |
 | 10/12/2026 | `dotnet test` com os comandos da 0.2 (key.char, energia, teclas de mídia, hello) | 63/63 |
 | 10/12/2026 | Autoteste ponta a ponta 0.2 | 17/17. Ajustado o passo do cursor (começa no centro da tela; antes falhava quando o cursor estava na borda entre monitores) |
+| 10/12/2026 | GitHub Actions iOS 0.2 (run 48559749349) | Sucesso: app compila, testes Swift passaram (TypingDiff, payloads novos, KeyCombo, AppSettings, vetores HMAC), IPA 0.2 gerado. Antes: 1 erro de isolamento de thread em teste e 1 expectativa errada em teste, corrigidos |
+| 10/12/2026 | GitHub Actions Desktop 0.2 | Sucesso |
 
 ## Roteiro de teste no iPhone (0.2)
 Para passar cada item de "Implementado" para "Validado". Antes: atualizar o ComandoPC do PC e reinstalar o app do iPhone.
